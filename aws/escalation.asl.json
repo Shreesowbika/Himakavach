@@ -1,0 +1,226 @@
+{
+  "Comment": "HIMAKAVACH consent-aware family escalation",
+  "StartAt": "Priya",
+  "TimeoutSeconds": 86400,
+  "States": {
+    "Priya": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Parameters": {
+        "FunctionName": "${FUNCTION_ARN}",
+        "Payload": {
+          "op": "step",
+          "step": "family",
+          "hid.$": "$.hid",
+          "cycle.$": "$.cycle",
+          "token.$": "$$.Task.Token"
+        }
+      },
+      "TimeoutSecondsPath": "$.seconds",
+      "ResultPath": "$.result",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.Timeout"
+          ],
+          "ResultPath": null,
+          "Next": "Backup"
+        }
+      ],
+      "Next": "PriyaDecision"
+    },
+    "PriyaDecision": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.result.action",
+          "StringEquals": "stop",
+          "Next": "End"
+        },
+        {
+          "Variable": "$.result.action",
+          "StringEquals": "ngo",
+          "Next": "NGO"
+        },
+        {
+          "Variable": "$.result.action",
+          "StringEquals": "handle",
+          "Next": "Closure"
+        }
+      ],
+      "Default": "InvalidAction"
+    },
+    "Closure": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Parameters": {
+        "FunctionName": "${FUNCTION_ARN}",
+        "Payload": {
+          "op": "step",
+          "step": "closure",
+          "hid.$": "$.hid",
+          "cycle.$": "$.cycle",
+          "token.$": "$$.Task.Token"
+        }
+      },
+      "TimeoutSecondsPath": "$.seconds",
+      "ResultPath": "$.result",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.Timeout"
+          ],
+          "ResultPath": null,
+          "Next": "Backup"
+        }
+      ],
+      "Next": "ClosureDecision"
+    },
+    "ClosureDecision": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.result.action",
+          "StringEquals": "stop",
+          "Next": "End"
+        },
+        {
+          "Variable": "$.result.action",
+          "StringEquals": "ngo",
+          "Next": "NGO"
+        },
+        {
+          "Variable": "$.result.action",
+          "StringEquals": "resolved",
+          "Next": "Resolve"
+        }
+      ],
+      "Default": "InvalidAction"
+    },
+    "Backup": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Parameters": {
+        "FunctionName": "${FUNCTION_ARN}",
+        "Payload": {
+          "op": "step",
+          "step": "backup",
+          "hid.$": "$.hid",
+          "cycle.$": "$.cycle",
+          "token.$": "$$.Task.Token"
+        }
+      },
+      "TimeoutSecondsPath": "$.seconds",
+      "ResultPath": "$.result",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.Timeout"
+          ],
+          "ResultPath": null,
+          "Next": "NGO"
+        }
+      ],
+      "Next": "BackupDecision"
+    },
+    "BackupDecision": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.result.action",
+          "StringEquals": "stop",
+          "Next": "End"
+        },
+        {
+          "Variable": "$.result.action",
+          "StringEquals": "ngo",
+          "Next": "NGO"
+        },
+        {
+          "Variable": "$.result.action",
+          "StringEquals": "handle",
+          "Next": "BackupClosure"
+        }
+      ],
+      "Default": "InvalidAction"
+    },
+    "BackupClosure": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Parameters": {
+        "FunctionName": "${FUNCTION_ARN}",
+        "Payload": {
+          "op": "step",
+          "step": "backupClosure",
+          "hid.$": "$.hid",
+          "cycle.$": "$.cycle",
+          "token.$": "$$.Task.Token"
+        }
+      },
+      "TimeoutSecondsPath": "$.seconds",
+      "ResultPath": "$.result",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.Timeout"
+          ],
+          "ResultPath": null,
+          "Next": "NGO"
+        }
+      ],
+      "Next": "BackupClosureDecision"
+    },
+    "BackupClosureDecision": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.result.action",
+          "StringEquals": "stop",
+          "Next": "End"
+        },
+        {
+          "Variable": "$.result.action",
+          "StringEquals": "ngo",
+          "Next": "NGO"
+        },
+        {
+          "Variable": "$.result.action",
+          "StringEquals": "resolved",
+          "Next": "Resolve"
+        }
+      ],
+      "Default": "InvalidAction"
+    },
+    "NGO": {
+      "Type": "Task",
+      "Resource": "${FUNCTION_ARN}",
+      "Parameters": {
+        "op": "step",
+        "step": "ngo",
+        "hid.$": "$.hid",
+        "cycle.$": "$.cycle"
+      },
+      "TimeoutSeconds": 20,
+      "End": true
+    },
+    "Resolve": {
+      "Type": "Task",
+      "Resource": "${FUNCTION_ARN}",
+      "Parameters": {
+        "op": "step",
+        "step": "resolved",
+        "hid.$": "$.hid",
+        "cycle.$": "$.cycle"
+      },
+      "TimeoutSeconds": 20,
+      "End": true
+    },
+    "End": {
+      "Type": "Succeed"
+    },
+    "InvalidAction": {
+      "Type": "Fail",
+      "Error": "InvalidAction"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+  <identifier>HIMAKAVACH-SHIMLA-TEST</identifier><sender>HackPulse</sender>
+  <sent>2026-12-20T00:00:00+05:30</sent><status>Test</status>
+  <msgType>Alert</msgType><scope>Public</scope>
+  <info><category>Met</category><event>Cold wave</event><urgency>Expected</urgency>
+    <severity>Severe</severity><certainty>Likely</certainty>
+    <area><areaDesc>Shimla, Himachal Pradesh</areaDesc></area>
+  </info>
+</alert>
