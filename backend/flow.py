@@ -70,7 +70,7 @@ class Flow(Service):
         h.update(pending=False, wait=None)
         if step == "ngo":
             h["stage"] = "ngo" if h["ngoShareConsent"] else "consent required"
-            audit(h, self.now, h["stage"])
+            audit(h, self.now, "NGO visit requested" if h["ngoShareConsent"] else "NGO sharing blocked")
             self.store.commit({"h:" + hid: h})
             if not is_quiet_hour(self.now):
                 self.notify("ngo", h, "Visit requested.")

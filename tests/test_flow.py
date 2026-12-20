@@ -79,7 +79,9 @@ def test_volunteer(app, outcome, stage):
         claims = list(pool.map(lambda _: app.request("claim", link, {}), range(2)))
     assert sorted(status for status, _ in claims) == [200, 409]
     token = next(r["token"] for status, r in claims if status == 200)
-    assert "address" in app.handoff(token)
+    card = app.handoff(token)
+    assert card["ward"] == "ward-14" and "address" in card
+    assert "phone" not in card and "backup" not in card
     assert "Restricted" in app.get(ID)["audit"][-1]["event"]
     app.handoff(token, outcome)
     assert app.get(ID)["stage"] == stage

@@ -52,7 +52,7 @@ class App(Flow):
                 or claim["expires"] <= self.now or h["stage"] != "claimed"):
             raise Problem(403, "Handoff has ended.")
         if outcome is None:
-            card = subset(h, ("householdId", "tier", "reason", "evidence", "emergency", "synthetic", "factors"))
+            card = subset(h, ("householdId", "ward", "tier", "reason", "evidence", "emergency", "synthetic", "factors"))
             private = self.store.get(hid, True)
             card.update(subset(private, ("name", "age", "address", "access")), expires=claim["expires"],
                         checks=["Confirm contact, power, heating and essential supplies.", tip_for(h)["text"]],
