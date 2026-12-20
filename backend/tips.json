@@ -1,0 +1,44 @@
+[
+  {
+    "id": "IMD-CW-1",
+    "text": "Dress in several warm layers.",
+    "source": "https://mausam.imd.gov.in/mumbai/mcdata/eng_cwave.pdf",
+    "requires": null
+  },
+  {
+    "id": "IMD-CW-2",
+    "text": "Replace damp clothing with dry clothes.",
+    "source": "https://mausam.imd.gov.in/mumbai/mcdata/eng_cwave.pdf",
+    "requires": null
+  },
+  {
+    "id": "IMD-CW-3",
+    "text": "Keep emergency supplies within reach.",
+    "source": "https://mausam.imd.gov.in/mumbai/mcdata/eng_cwave.pdf",
+    "requires": null
+  },
+  {
+    "id": "IMD-CW-4",
+    "text": "Limit trips outside during a cold wave.",
+    "source": "https://mausam.imd.gov.in/mumbai/mcdata/eng_cwave.pdf",
+    "requires": null
+  },
+  {
+    "id": "IMD-CW-5",
+    "text": "Keep extra drinking water available.",
+    "source": "https://mausam.imd.gov.in/mumbai/mcdata/eng_cwave.pdf",
+    "requires": null
+  },
+  {
+    "id": "IMD-CW-6",
+    "text": "Use mittens to keep hands warm.",
+    "source": "https://mausam.imd.gov.in/mumbai/mcdata/eng_cwave.pdf",
+    "requires": "supplies"
+  },
+  {
+    "id": "IMD-CW-7",
+    "text": "Follow local weather bulletins on the radio.",
+    "source": "https://mausam.imd.gov.in/mumbai/mcdata/eng_cwave.pdf",
+    "requires": "power"
+  }
+]

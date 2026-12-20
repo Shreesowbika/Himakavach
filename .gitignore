@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local pilot data, temporary packaging output and deployment settings
+.local/
+.build/
+*.sqlite*
+*.zip
+*.pem
+*.key
+aws-config.json
+web/config.local.js
