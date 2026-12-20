@@ -1,0 +1,87 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:/aws/lambda/himakavach:*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:PutItem"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:us-east-1:ACCOUNT_ID:table/himakavach-triage",
+        "arn:aws:dynamodb:us-east-1:ACCOUNT_ID:table/himakavach-private"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": "dynamodb:Scan",
+      "Resource": "arn:aws:dynamodb:us-east-1:ACCOUNT_ID:table/himakavach-triage"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "states:StartExecution",
+      "Resource": "arn:aws:states:us-east-1:ACCOUNT_ID:stateMachine:himakavach"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "states:SendTaskSuccess",
+      "Resource": "*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "sns:Publish",
+      "Resource": [
+        "arn:aws:sns:us-east-1:ACCOUNT_ID:himakavach-parent",
+        "arn:aws:sns:us-east-1:ACCOUNT_ID:himakavach-family",
+        "arn:aws:sns:us-east-1:ACCOUNT_ID:himakavach-backup",
+        "arn:aws:sns:us-east-1:ACCOUNT_ID:himakavach-ngo"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": "sqs:SendMessage",
+      "Resource": "arn:aws:sqs:us-east-1:ACCOUNT_ID:himakavach-failures"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "bedrock:InvokeModel",
+      "Resource": "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-micro-v1:0"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::himakavach-audio-ACCOUNT_ID/input/*",
+        "arn:aws:s3:::himakavach-audio-ACCOUNT_ID/output/*"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetBucketLocation",
+        "s3:ListBucket"
+      ],
+      "Resource": "arn:aws:s3:::himakavach-audio-ACCOUNT_ID"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "transcribe:StartTranscriptionJob",
+        "transcribe:GetTranscriptionJob"
+      ],
+      "Resource": "arn:aws:transcribe:us-east-1:ACCOUNT_ID:transcription-job/himakavach-*"
+    }
+  ]
+}

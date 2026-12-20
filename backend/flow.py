@@ -17,7 +17,7 @@ def resolve(h, now):
         h["supplies"] = "adequate"
     h.update(tier=4, stage="completed", claim=None, wait=None, pending=False, cycle=h["cycle"] + 1,
              urgent=False, emergency=[],
-             checkin="answered", evidence={}, dropped=[])
+             checkin="answered", missed=False, evidence={}, dropped=[])
     audit(h, now, "Human confirmed issues resolved")
 
 
@@ -43,16 +43,13 @@ class Flow(Service):
             audit(h, self.now, "Urgent alert to consented contacts")
         elif self.cloud:
             self.cloud.start(hid, h["cycle"], self.timeout)
+            # The wait registrar owns the next version. A retry uses the same execution name.
+            return
         else:
             self.transition(hid, h["cycle"], "family")
             return
         h["pending"] = False
-        try:
-            self.store.commit({"h:" + hid: h})
-        except Conflict:
-            # The state machine may already have installed its wait.
-            if self.get(hid).get("pending"):
-                raise
+        self.store.commit({"h:" + hid: h})
 
     def transition(self, hid, cycle, step, token=None, expected=None):
         h = self.get(hid)

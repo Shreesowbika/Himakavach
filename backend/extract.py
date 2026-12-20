@@ -24,7 +24,7 @@ UNCERTAIN = re.compile(r"\b(?:maybe|might|possibly|perhaps|if|unsure|not sure|co
 
 
 def matches(pattern, source, emergency=False):
-    for part in re.split(r"[.!?;\n,]|\b(?:but|however)\b", source, flags=re.I):
+    for part in re.split(r"[.!?;\n,]|\b(?:but|however|and)\b", source, flags=re.I):
         clause = norm(part)
         for match in re.finditer(r"\b(?:" + pattern + r")\b", clause):
             prefix = clause[:match.start()].strip()

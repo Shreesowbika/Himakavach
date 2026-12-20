@@ -22,6 +22,21 @@ def test_filter():
     assert offline(now)["warning"]["test"]
 
 
+def test_only_trusted_cap_links_are_followed():
+    now = 1800010000
+    url = "https://cap-sources.s3.amazonaws.com/in-imd-en/alert.xml"
+    listing = f"<rss><item><title>Shimla cold wave</title><link>{url}</link></item></rss>"
+    assert list(warnings(listing, now, fetch_detail=lambda _: RSS))
+    bad = listing.replace("cap-sources.s3.amazonaws.com", "untrusted.invalid")
+    assert not list(warnings(bad, now, fetch_detail=lambda _: 1/0))
+
+
+def test_demo_warning_cannot_activate_real_profile(app):
+    from backend.rules import evaluate
+    profile = dict(app.get(ID), synthetic=False, heating="broken")
+    assert evaluate(profile, offline(app.now), app.now)["tier"] == 3
+
+
 def test_stale_and_tips(app):
     first = app.refresh(fetch)
     assert first["forecast"]["cold"]

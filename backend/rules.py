@@ -36,7 +36,8 @@ def tip_for(h):
 
 def evaluate(h, weather, now):
     warning = weather["warning"]
-    active = warning["validUntil"] > now and (warning["test"] or not warning["stale"])
+    active = warning["validUntil"] > now and (
+        h["synthetic"] if warning["test"] else not warning["stale"])
     unknown = [k for k in ("power", "heating", "mobility", "supplies") if h[k] == "unknown"]
     gap = h["power"] == "out" or h["heating"] == "broken" or h["supplies"] == "severe"
     vulnerable = h["livesAlone"] or h["mobility"] == "limited"
@@ -61,7 +62,7 @@ def evaluate(h, weather, now):
     if unknown:
         rules.append("INC")
     flags = [h["power"] == "out", h["heating"] == "broken", h["supplies"] == "severe",
-             h["mobility"] == "limited", h["livesAlone"], h["checkin"] == "unanswered",
+             h["mobility"] == "limited", h["livesAlone"], h["checkin"] == "unanswered" or h.get("missed"),
              h["heating"] == "unreliable", h["ageBand"] == "80+", bool(unknown)]
     factors = {k: w for (k, w), applies in zip(WEIGHTS.items(), flags, strict=True) if applies}
     return dict(tier=tier, reason=reason, rules=rules, unknown=unknown,

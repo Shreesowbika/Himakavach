@@ -66,7 +66,7 @@ class App(Flow):
         if outcome == "completed":
             resolve(h, self.now)
         elif outcome == "unreachable":
-            h.update(stage="ngo", checkin="unanswered")
+            h.update(stage="ngo", checkin="unanswered", missed=True)
         else:
             h.update(stage="urgent", urgent=True, pending=True)
         audit(h, self.now, "Visit " + outcome)

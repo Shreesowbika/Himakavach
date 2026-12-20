@@ -4,7 +4,8 @@ from email.utils import parsedate_to_datetime
 import hashlib
 import json
 import re
-from urllib.request import urlopen
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, build_opener
 
 from defusedxml import ElementTree
 
@@ -18,8 +19,13 @@ FORECAST = ("https://api.open-meteo.com/v1/forecast?latitude={latitude}&longitud
             "&forecast_hours=24&hourly=".format(**PILOT) + ",".join(FIELDS))
 
 
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
 def download(url):
-    with urlopen(url, timeout=4) as response:
+    with build_opener(NoRedirect()).open(url, timeout=4) as response:
         data = response.read(4_000_001)
         if len(data) > 4_000_000:
             raise ValueError("Feed too large")
@@ -40,7 +46,8 @@ def timestamp(s):
     return int(dt.timestamp())
 
 
-def warnings(xml, now, fixture=False):
+def warnings(xml, now, fixture=False, fetch_detail=None):
+    remaining = 3
     root = ElementTree.fromstring(xml)
     for node in root.iter():
         node.tag = node.tag.rsplit("}", 1)[-1].lower()
@@ -64,6 +71,17 @@ def warnings(xml, now, fixture=False):
                       ("onset", "effective", "sent", "pubdate", "updated", "published")
                       if entry.findtext(".//" + key)), None)
         expires = entry.findtext(".//expires")
+        if not expires and fetch_detail and remaining and entry.tag in ("item", "entry"):
+            for link in entry.iter("link"):
+                url = (link.get("href") or link.text or "").strip()
+                target = urlsplit(url)
+                if (target.scheme != "https" or target.netloc not in
+                        ("sachet.ndma.gov.in", "cap-sources.s3.amazonaws.com")):
+                    continue
+                remaining -= 1
+                yield from warnings(fetch_detail(url), now)
+                break
+            continue
         if fixture:
             until = now + 86400
         else:
@@ -81,7 +99,7 @@ def collect(now, previous=None, fetch=download):
     sources, active = {}, []
     for name, url in FEEDS.items():
         try:
-            hits = list(warnings(fetch(url), now))
+            hits = list(warnings(fetch(url), now, fetch_detail=fetch))
             active.extend(dict(hit, source=name) for hit in hits)
             sources[name] = "active" if hits else "no verified match"
         except Exception:

@@ -29,7 +29,7 @@ def regrade(h, feed, now, dispatch=True):
         h.update(cycle=h["cycle"] + 1, stage="urgent" if h["tier"] == 1 else "starting",
                  wait=None, claim=None, pending=True)
         audit(h, now, "Escalation opened")
-    elif h["tier"] == 3 and h["stage"] == "watch":
+    elif h["tier"] == 3 and h["stage"] in ("watch", "completed"):
         h["stage"] = "call"
 
 
@@ -50,8 +50,11 @@ class Service:
 
     def bootstrap(self):
         seed(self.store)
-        if not self.store.get("weather"):
+        previous = self.store.get("weather")
+        if not previous:
             self.store.commit({"weather": weather.offline(self.now)})
+        elif previous["warning"]["test"] and previous["warning"]["validUntil"] <= self.now:
+            self.store.commit({"weather": dict(weather.offline(self.now), version=previous["version"])})
         feed = self.store.get("weather")
         for h in self.store.list("h:"):
             if "score" not in h:
@@ -85,7 +88,9 @@ class Service:
             except Conflict:
                 continue
             if h.get("pending"):
-                self.dispatch(self.get(hid))
+                current = self.get(hid)
+                if current.get("pending"):
+                    self.dispatch(current)
             return self.get(hid)
         raise Problem(409, "Another update arrived. Refresh and retry.")
 
@@ -127,7 +132,10 @@ class Service:
         return ranked([h for h in self.store.list("h:") if h["rosterConsent"] and "score" in h])
 
     def schedule(self):
+        forecast = self.store.get("weather")["forecast"]
         for row in self.store.list("h:"):
+            if not row.get("rosterConsent"):
+                continue
             hid = row["householdId"]
             if row.get("outcomePending"):
                 self.send_outcome(row)
@@ -139,21 +147,31 @@ class Service:
             if row.get("checkin") == "sent" and self.now >= row["sentAt"] + self.timeout:
                 def missed(h):
                     if h["checkin"] == "sent":
-                        h.update(checkin="unanswered")
+                        h.update(checkin="unanswered", missed=True)
                         audit(h, self.now, "Check-in unanswered")
                 self.update(hid, missed)
             if is_quiet_hour(self.now) or row["tier"] < 3:
                 continue
             h = self.get(hid)
-            if h["checkin"] == "pending":
-                self.notify("parent", h, "Please check in.", self.parent_link(hid))
+            if h["tier"] < 3:
+                continue
+            send_check = h["checkin"] == "pending"
+            send_tip = forecast["cold"] and not forecast["stale"] and not h["tipSentAt"]
+            if not (send_check or send_tip):
+                continue
+            if send_check:
                 h.update(checkin="sent", sentAt=self.now)
                 audit(h, self.now, "Scheduled check-in")
-            forecast = self.store.get("weather")["forecast"]
-            if forecast["cold"] and not forecast["stale"] and not h["tipSentAt"]:
+            if send_tip:
                 tip = tip_for(h)
-                self.notify("parent", h, tip["text"])
                 h.update(tipSentAt=self.now, tip=tip)
                 audit(h, self.now, "Preparation tip sent")
-            if h != self.get(hid):
+            # Reserve the one-shot slots before publishing. Only the winning writer can send.
+            try:
                 self.store.commit({"h:" + hid: h})
+            except Conflict:
+                continue
+            if send_check:
+                self.notify("parent", h, "Please check in.", self.parent_link(hid))
+            if send_tip:
+                self.notify("parent", h, tip["text"])

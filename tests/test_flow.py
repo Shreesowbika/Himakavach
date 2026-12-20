@@ -108,3 +108,6 @@ def test_quiet_and_unanswered(app):
     app.schedule()
     assert app.get(ID)["checkin"] == "unanswered"
     assert app.get(ID)["tier"] == 3
+    original = app.get(ID)["score"]
+    reply = app.checkin(ID, "I am fine", "later")
+    assert reply["tier"] == 3 and reply["score"] == original

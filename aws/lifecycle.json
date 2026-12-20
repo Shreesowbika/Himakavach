@@ -1,0 +1,14 @@
+{
+  "Rules": [
+    {
+      "ID": "expire-orphaned-demo-files",
+      "Status": "Enabled",
+      "Filter": {
+        "Prefix": ""
+      },
+      "Expiration": {
+        "Days": 1
+      }
+    }
+  ]
+}

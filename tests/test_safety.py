@@ -44,6 +44,8 @@ def test_quotes():
     assert report["dropped"][0]["value"] == "unknown" and "power" not in report["evidence"]
     assert extract("power is out", lambda _: 1/0)["evidence"]["power"]["value"] == "out"
     assert extract("I fell", lambda _: pytest.fail("Should bypass Nova"))["emergency"]
+    assert extract("no power and I fell")["emergency"]
+    assert set(extract("no power and no heating")["evidence"]) == {"power", "heating"}
 
 
 @pytest.mark.parametrize("token", ["", None, 5, "a.0.", "a.b.c", "🔥.20.xxx", "x" * 900])

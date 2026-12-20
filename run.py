@@ -66,11 +66,15 @@ class Server(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8080)
+    parser.add_argument("--fresh", action="store_true", help="Start a new, independent demo roster")
     parser.add_argument("--timeout", type=int, default=20)
     parser.add_argument("--weather", action="store_true", help="Check public weather feeds at startup")
     parser.add_argument("--schedule", action="store_true", help="Run the one-shot check-in schedule")
     args = parser.parse_args()
-    app = App(Local(ROOT / ".local"), secrets.token_bytes(32), timeout=args.timeout)
+    directory = ROOT / ".local"
+    if args.fresh:
+        directory = directory / secrets.token_hex(6)
+    app = App(Local(directory), secrets.token_bytes(32), timeout=args.timeout)
     app.bootstrap()
     if args.weather:
         app.refresh()
